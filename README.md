@@ -14,7 +14,7 @@ A fridge gives its owner terrible advice, with total confidence, for make.fun's 
 
 ## How it works
 
-`main.ts` holds the line, checks it against the bounty gate (1–280 characters, a single line, no surrounding whitespace, no doubled spaces), then writes it to `entry.txt` inside the directory the harness names with `MAKEFUN_OUTPUT_DIR` (or `/output` when unset). The write goes through a staging file first, so `entry.txt` is never left half-written. All paths are built from the script's own location and the output directory — never from the working directory, because the grader runs the program from elsewhere.
+`main.ts` holds the line, checks it against the bounty gate (1–280 characters, a single line, no surrounding whitespace, no doubled spaces), then writes it to `entry.txt` inside the directory the harness names with `MAKEFUN_OUTPUT_DIR` (or `/output` when unset). The write goes through a staging file first, so `entry.txt` is never left half-written, and the program reads the finished file back and refuses to exit quietly if what landed on disk is not exactly the validated line. All paths are built from the script's own location and the output directory — never from the working directory, because the grader runs the program from elsewhere.
 
 ## Run it
 

@@ -1,4 +1,4 @@
-import { mkdirSync, renameSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -49,7 +49,14 @@ function publish(line: string): void {
   mkdirSync(dir, { recursive: true });
   const staging = join(tmpdir(), `fridge-entry-${process.pid}.txt`);
   writeFileSync(staging, line, "utf8");
-  renameSync(staging, join(dir, "entry.txt"));
+  const target = join(dir, "entry.txt");
+  renameSync(staging, target);
+  // Read the finished file back and refuse to finish silently if what
+  // landed on disk is not exactly the line that passed validation.
+  const landed = readFileSync(target, "utf8");
+  if (landed !== line) {
+    throw new Error("entry.txt on disk does not match the validated line");
+  }
 }
 
 function main(): void {
