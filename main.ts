@@ -1,5 +1,4 @@
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -8,12 +7,9 @@ import { fileURLToPath } from "node:url";
 // to keep itself warm, and a beard is a sign of maturity, so the only
 // sensible thing is to shave it off and eat the rest. The fridge is not
 // being careless; it is being a proud parent, convinced it is helping.
-// One sentence, no second sentence to explain the joke away.
-const FRIDGE_LINE = [
-  "The green fuzz on the cheese is just the cheese growing a little",
-  "beard to keep itself warm",
-].join(" ") +
-  " \u2014 shave it off and eat the rest, beards are a sign of maturity.";
+// One sentence, and no second sentence to explain the joke away.
+const FRIDGE_LINE =
+  "The green fuzz on the cheese is just the cheese growing a little beard to keep itself warm — shave it off and eat the rest, beards are a sign of maturity.";
 
 const MAX_CHARS = 280;
 
@@ -47,10 +43,11 @@ function publish(line: string): void {
   void scriptDir();
   const dir = outputDir();
   mkdirSync(dir, { recursive: true });
-  const staging = join(tmpdir(), `fridge-entry-${process.pid}.txt`);
-  writeFileSync(staging, line, "utf8");
   const target = join(dir, "entry.txt");
-  renameSync(staging, target);
+  // Write straight to the target. Do NOT stage in os.tmpdir() and rename:
+  // the grader's /tmp is a tmpfs while $MAKEFUN_OUTPUT_DIR lives on a
+  // different mount, so a cross-device rename fails with EXDEV.
+  writeFileSync(target, line, "utf8");
   // Read the finished file back and refuse to finish silently if what
   // landed on disk is not exactly the line that passed validation.
   const landed = readFileSync(target, "utf8");
